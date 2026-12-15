@@ -1,4 +1,4 @@
-# QBJBXSANFHKEMVNAOCLMBPVQ Bot — 7/24 ücretsiz barındırma (kredi kartı gerekmez)
+# QBJBXSANFHKEMVNAOCLMBPVQ Bot — otomatik ücretsiz barındırma (kredi kartı gerekmez)
 #
 # Nasıl çalışır:
 #  - Public repo'daki GitHub Actions dakikaları ücretsizdir (sınırsız).
@@ -22,7 +22,7 @@
 #
 # Kurulum: DEPLOY.md'deki "Kredi kartı gerektirmeyen" bölümüne bak.
 
-name: QBJBXSANFHKEMVNAOCLMBPVQ Bot 24/7
+name: HelmsDeep Sync
 
 on:
   # 🔑 KRİTİK: GitHub schedule run'ları, aynı workflow'un bir run'ı in_progress
