@@ -138,8 +138,8 @@ jobs:
               kill -TERM $BOT_PID 2>/dev/null || true
               wait $BOT_PID 2>/dev/null || true
               node scripts/db-backup.js || true
-              if [ -f .backup-ref.json ]; then
-                git add .backup-ref.json
+              git add .backup-ref.json .db-backup.enc 2>/dev/null || true
+              if ! git diff --cached --quiet -- .backup-ref.json .db-backup.enc 2>/dev/null; then
                 git commit -m "bot: devir teslim öncesi son yedek ($(date -u +%FT%TZ))" -q || true
                 git push origin HEAD:main -q 2>&1 || true
               fi
@@ -174,18 +174,15 @@ jobs:
               continue
             fi
 
-            # ☁️ Yedek her 5 dakikada bir denetlenir; veri değiştiyse SADECE
-            # Telegram'a yüklenir (repo'ya asla veri düşmez). Yeni işaretçi varsa
-            # hemen commit+push — run çökse bile işaretçi kaybolmaz.
+            # ☁️ Yedek her dakika denetlenir; veri değiştiyse DB_KEY ile şifrelenip
+            # .db-backup.enc (ve TELEGRAM_CHAT_ID varsa Telegram'a) kaydedilir.
             if [ $((SECONDS - LAST_BACKUP)) -ge 60 ]; then
               LAST_BACKUP=$SECONDS
-              node scripts/db-backup.js || echo "⚠️ Telegram yedeği başarısız: $(date -u +%FT%TZ)"
-              if [ -f .backup-ref.json ]; then
-                git add .backup-ref.json
-                if ! git diff --cached --quiet -- .backup-ref.json 2>/dev/null; then
-                  git commit -m "bot: yedek referansı ($(date -u +%FT%TZ))" -q || true
-                  git push origin HEAD:main -q 2>&1 || echo "⚠️ push başarısız: $(date -u +%FT%TZ)"
-                fi
+              node scripts/db-backup.js || echo "⚠️ Yedekleme başarısız: $(date -u +%FT%TZ)"
+              git add .backup-ref.json .db-backup.enc 2>/dev/null || true
+              if ! git diff --cached --quiet -- .backup-ref.json .db-backup.enc 2>/dev/null; then
+                git commit -m "bot: şifreli veritabanı yedeği ($(date -u +%FT%TZ))" -q || true
+                git push origin HEAD:main -q 2>&1 || echo "⚠️ push başarısız: $(date -u +%FT%TZ)"
               fi
             fi
 
@@ -198,7 +195,7 @@ jobs:
             # iken atlanıyor; kuyruğa sürekli yeni run koyar.
             if [ $((SECONDS - LAST_HEARTBEAT)) -ge 300 ]; then
               LAST_HEARTBEAT=$SECONDS
-              git add .backup-ref.json 2>/dev/null || true
+              git add .backup-ref.json .db-backup.enc 2>/dev/null || true
               git commit -m "bot: kalp atışı ($(date -u +%FT%TZ))" --allow-empty -q || true
               git push origin HEAD:main -q 2>&1 || echo "⚠️ push başarısız: $(date -u +%FT%TZ)"
             fi
